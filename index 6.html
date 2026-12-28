@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kattaqo‘rg‘on Drive</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Unbounded:wght@800&display=swap">
+<link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+<div id="haze"></div><div id="vig"></div><div id="city">Kattaqo‘rg‘on</div>
+<div class="box" id="hud"></div>
+<div class="box" id="task"></div>
+<canvas id="map" aria-label="Katta xaritani ochish"></canvas><button id="mapx" aria-label="Xaritani yopish" hidden>✕</button>
+<div class="box" id="street" style="left:14px;bottom:14px" hidden></div>
+<button id="gear" aria-label="Sozlamalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+<div id="set" hidden><div><h2>Sozlamalar</h2></div></div>
+<div id="start"><div class="hero">
+<span class="tag">Kattaqo‘rg‘on · 3D</span>
+<h1>Kattaqo‘rg‘on <span>Drive</span></h1>
+<p>Malibu rulida shaharni kezing, xaritadan manzil tanlang va Deutsch School’ga kirib chiqing.</p>
+<div class="chips"><i>🚘 Erkin haydash</i><i>🗺️ Navigatsiya</i><i>🌙 Kun va tun</i></div>
+<button id="go">Boshlash<span>→</span></button>
+<small>Xarita: © OpenStreetMap contributors</small>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
+<script src="data.js?v=7"></script>
+<script src="map.js?v=7"></script>
+<script src="game.js?v=7"></script>
+</body>
+</html>
