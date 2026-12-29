@@ -190,6 +190,7 @@ const REAL=GAME_DATA.real,realWalls=[];
  // haqiqiy bino bor joydan taxminiy binolarni olib tashlash
  const busy=(x,z)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if(taken.has((Math.round(x/16)+i)+','+(Math.round(z/16)+j)))return true};
  for(const c of lots.values())for(const [ty,l] of c)if(Array.isArray(ty.mat))for(let i=l.length-1;i>=0;i--)if(busy(l[i][0],l[i][1]))l.splice(i,1);
+ for(const c of lots.values())for(const [ty,l] of c)if(!l.length)c.delete(ty);
  for(const [name,px,pz] of REAL.P.slice(0,200)){const c=document.createElement('canvas');c.width=512;c.height=80;const x=c.getContext('2d');x.fillStyle='#12343b';x.fillRect(0,0,512,80);x.fillStyle='#fff';x.font='700 36px Manrope,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(name,256,40,492);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(12,1.9,1);s.position.set(px,9,pz);S.add(s)}
 }
