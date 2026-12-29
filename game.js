@@ -170,6 +170,29 @@ const SCH=(()=>{
  for(const x of[-6.5,6.5])B_(9,.08,.08,0x151515,x,1.3,9.8);
  for(const x of[-5.2,2.3,4.85]){const t=new THREE.Mesh(new THREE.ConeGeometry(1,3,9),new THREE.MeshLambertMaterial({color:0x2f5d3a}));t.position.set(x,1.6,8.7);g.add(t)}
  const sp=W(0,16);return{W,ry,door:W(0,8.5),spawn:[sp[0],sp[1],ry+Math.PI]}})();
+// ---- haqiqiy binolar, suv, bog' va joy nomlari (OpenStreetMap)
+const REAL=GAME_DATA.real,realWalls=[];
+{const [sx,sz]=SCH.W(0,0),shape=p=>{const g=new THREE.ShapeGeometry(new THREE.Shape(p.map(q=>new THREE.Vector2(q[0],-q[1]))));g.rotateX(-Math.PI/2);return g};
+ for(const [k,p] of REAL.A){const m=new THREE.Mesh(shape(p),new THREE.MeshLambertMaterial({color:k==='w'?0x3d7ea6:0x5d8a3c}));m.position.y=k==='w'?.015:.01;S.add(m)}
+ const walls=['#e8dcc0','#a4664c','#f1eee6','#d9c49a'],mats={},chunks=new Map(),roof=[0x9c4a32,0x6d6a66,0x3f6f8f,0x8a8d90].map(lam),taken=new Set();
+ const mat=(c,f)=>mats[c+f]||(mats[c+f]=(()=>{const m=tex(walls[c],f,4);for(const t of[m.map,m.emissiveMap,m.roughnessMap])t.wrapS=THREE.RepeatWrapping;m.side=THREE.DoubleSide;return m})());
+ REAL.B.forEach(([p,lv],n)=>{const cx=p.reduce((s,q)=>s+q[0],0)/p.length,cz=p.reduce((s,q)=>s+q[1],0)/p.length;if(Math.hypot(cx-sx,cz-sz)<25)return;
+  const c=n%4,f=lv>3?5:Math.max(1,lv),h=Math.min(lv,16)*3.2+.4,key=Math.floor(cx/500)+','+Math.floor(cz/500)+','+c+','+f;
+  let ch=chunks.get(key);if(!ch)chunks.set(key,ch={c,f,pos:[],uv:[],roof:[]});
+  p.forEach((a,i)=>{const b=p[(i+1)%p.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=Math.max(1,Math.round(l/12));
+   ch.pos.push(a[0],0,a[1],b[0],0,b[1],b[0],h,b[1],a[0],0,a[1],b[0],h,b[1],a[0],h,a[1]);ch.uv.push(0,0,u,0,u,1,0,0,u,1,0,1);
+   const s=Math.max(1,Math.ceil(l/30));for(let k=0;k<s;k++){const t=(k+.5)/s;realWalls.push({px:a[0]+(b[0]-a[0])*t,pz:a[1]+(b[1]-a[1])*t,c:(b[0]-a[0])/(l||1),s:-(b[1]-a[1])/(l||1),w:l/s/2,d:.2})}
+   for(let t=0;t<=l;t+=8)taken.add(Math.round((a[0]+(b[0]-a[0])*t/(l||1))/16)+','+Math.round((a[1]+(b[1]-a[1])*t/(l||1))/16))});
+  taken.add(Math.round(cx/16)+','+Math.round(cz/16));
+  const r=shape(p).toNonIndexed().attributes.position.array;for(let i=0;i<r.length;i+=3)ch.roof.push(r[i],h,r[i+2])});
+ const geo=(pos,uv)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g};
+ for(const ch of chunks.values())S.add(new THREE.Mesh(geo(ch.pos,ch.uv),mat(ch.c,ch.f)),new THREE.Mesh(geo(ch.roof),roof[ch.c]));
+ // haqiqiy bino bor joydan taxminiy binolarni olib tashlash
+ const busy=(x,z)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if(taken.has((Math.round(x/16)+i)+','+(Math.round(z/16)+j)))return true};
+ for(const c of lots.values())for(const [ty,l] of c)if(Array.isArray(ty.mat))for(let i=l.length-1;i>=0;i--)if(busy(l[i][0],l[i][1]))l.splice(i,1);
+ for(const [name,px,pz] of REAL.P.slice(0,200)){const c=document.createElement('canvas');c.width=512;c.height=80;const x=c.getContext('2d');x.fillStyle='#12343b';x.fillRect(0,0,512,80);x.fillStyle='#fff';x.font='700 36px Manrope,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(name,256,40,492);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(12,1.9,1);s.position.set(px,9,pz);S.add(s)}
+}
 // ---- maktab ichi
 const IS=new THREE.Scene();IS.background=new THREE.Color(0xf3ead8);IS.add(new THREE.HemisphereLight(0xffffff,0x776655,1));
 const IC=new THREE.PerspectiveCamera(70,innerWidth/viewH(),.1,100),walls=[];
@@ -398,6 +421,7 @@ const solids=new Map();
 for(const c of lots.values())for(const [ty,list] of c){const q=ty.geo.parameters||{},isB=Array.isArray(ty.mat);if(!isB&&ty!==trunk&&ty!==pole)continue;
  for(const [px,pz,ry] of list){const o=isB?{px,pz,c:Math.cos(ry),s:Math.sin(ry),w:q.width/2,d:q.depth/2}:{px,pz,r:ty===trunk?.4:.2},k=Math.floor(px/40)+','+Math.floor(pz/40);solids.has(k)?solids.get(k).push(o):solids.set(k,[o])}}
 for(const [lx,lz,w,d] of[[0,0,11,7],[-6.5,9.8,4.5,.1],[6.5,9.8,4.5,.1]]){const [px,pz]=SCH.W(lx,lz),o={px,pz,c:Math.cos(SCH.ry),s:Math.sin(SCH.ry),w,d},k=Math.floor(px/40)+','+Math.floor(pz/40);solids.has(k)?solids.get(k).push(o):solids.set(k,[o])}
+for(const o of realWalls){const k=Math.floor(o.px/40)+','+Math.floor(o.pz/40);solids.has(k)?solids.get(k).push(o):solids.set(k,[o])}
 function hit(px,pz,r){const cx=Math.floor(px/40),cz=Math.floor(pz/40);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of solids.get((cx+i)+','+(cz+j))||[]){const dx=px-o.px,dz=pz-o.pz;
  if(o.r){if(Math.hypot(dx,dz)<r+o.r)return true}else if(Math.abs(dx*o.c-dz*o.s)<o.w+r&&Math.abs(dx*o.s+dz*o.c)<o.d+r)return true}return false}
 const carHit=(px,pz,an)=>[1.4,-1.4].some(f=>hit(px+Math.sin(an)*f,pz+Math.cos(an)*f,.9));
